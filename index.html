@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Reynolds Hall Seating Allocator — Version 25.1 · Shared seating and accessible controls -->
+<!-- Reynolds Hall Seating Allocator — Version 25.3 · Shared seating and accessible controls -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -771,15 +771,7 @@ body { font-size: 14px; font-variant-numeric: tabular-nums; }
 
   body:not(.ready24) > :not(#auth24), body.ready24 #auth24, body:not(.admin24) .admin-only,
   #auth24 [hidden], #accessPanel [hidden], body:not(.admin24) #resetBtn {display:none !important}
-  #setupHelp {margin:10px 0; font-size:14px; overflow-wrap:anywhere;}
   #auth24 {grid-template-columns:minmax(0,1fr);}
-  #auth24 .secure-card:has(#setupHelp[open]) {width:min(620px,100%);}
-  #setupHelp p {font-size:14px;}
-  #setupHelp summary {cursor:pointer;color:var(--purple-mid);font-weight:600;}
-  #setupHelp p,#setupHelp li {margin:8px 0;}
-  #setupHelp ol {padding-left:18px;}
-  #setupHelp textarea {width:100%;font:12px monospace;}
-  #setupHelp code {color:#512579;font-weight:700;}
   #auth24 {display:grid; place-items:center; height:100dvh; overflow:auto; padding:20px;
     background:radial-gradient(ellipse at top left,#f0eafa,transparent 62%),#f5f5fa;}
   .secure-card {color:#242032; width:min(420px,100%); background:white; padding:clamp(20px,5vw,36px);
@@ -796,7 +788,12 @@ body { font-size: 14px; font-variant-numeric: tabular-nums; }
   #accessPanel::backdrop {background:#22183277;}
   #people24 {margin:14px 0 20px;border-top:1px solid #e1dae9;}
   #people24 > div {display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid #e1dae9;overflow-wrap:anywhere;}
-  #people24 select {width:auto;font-size:13px;min-height:38px;}
+  #people24 select {width:auto;font-size:16px;min-height:44px;}
+  #people24 select:disabled {color:#443953;opacity:1;background:#f4f2f7;}
+  #adminCount {background:#f3eef9;color:#422666;padding:10px 12px;font-size:14px;line-height:1.5;border-radius:8px;margin-top:14px;}
+  #adminCount.single {background:#fff4d8;color:#653900;}
+  #roleNote {font-size:14px;color:#4b3267;overflow-wrap:anywhere;}
+  #roleNote:not(:empty){margin:-8px 0 16px;}
   #account24 {display:flex;align-items:center;flex-wrap:wrap;gap:7px; padding:4px 16px; border-bottom:1px solid #dad4e4; color:#4b3663;font-size:12px;background:#faf8fe;}
   #account24 button {padding:4px 6px;min-height:30px;}
   #saveState {margin-right:auto;font-weight:600;}
@@ -999,95 +996,18 @@ body.move-mode .move-overlay{background:#eae3f1b8;color:#35185a;font-weight:700}
       <button id="loginSubmit" class="btn-primary" disabled>Sign in</button>
       <button type="button" class="text24" id="forgot24" disabled>Reset password</button>
     </form>
-    <p role="status" id="loginMessage">Connecting to Firebase…</p>
+    <p role="status" id="loginMessage">Preparing sign-in…</p>
     <button id="leave24" class="text24" hidden>Use a different account</button>
-<details id="setupHelp"><summary>First-time Firebase setup</summary>
-  <p>Version 25.1 uses the same database rules as Version 24. If Version 24 is active, skip setup. For a new Reynolds Seating Assignments installation only. Keep both rules set to <code>false</code> through step 3. Save a private backup with Realtime Database → Data → ⋮ → Export JSON.</p>
-  <ol>
-    <li>In <a href="https://console.firebase.google.com/project/reynolds-seating-assignments/authentication/providers" target="_blank" rel="noopener">Authentication</a>, select Get started if prompted. In Sign-in method, enable the first Email/Password switch and save. In Users, choose Add user. Enter your email and a new private password. Add the user and copy the User UID in that row.</li>
-    <li>Open <a href="https://console.firebase.google.com/project/reynolds-seating-assignments/database/reynolds-seating-assignments-default-rtdb/data" target="_blank" rel="noopener">Realtime Database → Data</a>. For a first installation, check that hallAccess24, hallNames24, hallLog24 and hallPresence24 do not already exist. If any do, review them first.</li>
-    <li>Hover over the top database URL. Click <b>+</b> and type <code>hallAccess24</code> in Name. Click the <b>+</b> on that new row to add a child. Paste your UID as the child’s Name. Enter <code>admin</code> as its string Value, lowercase without quotes. Click <b>Add</b>. Leave the existing performances and seatingState entries alone.</li>
-    <li>Choose <b>Copy Firebase rules</b> below. In Realtime Database → <b>Rules</b>, select all the text in the editor, paste and select <b>Publish</b>. Never paste rules into Data.</li>
-    <li>Sign in here. Look for <b>Administrator</b> next to your email. Check a familiar performance before using Version 25.1 for a show. Use <b>Manage access</b> to add staff or another administrator later.</li>
-  </ol>
-  <button type="button" class="text24" id="copyRules">Copy Firebase rules</button>
-  <textarea readonly rows="5" aria-label="Version 24 and 25 Firebase rules" id="rules24">{
-  &quot;rules&quot;: {
-    &quot;.read&quot;: false,
-    &quot;.write&quot;: false,
-    &quot;hallAccess24&quot;: {
-      &quot;.read&quot;: &quot;auth != null &amp;&amp; root.child(&#x27;hallAccess24&#x27;).child(auth.uid).val() === &#x27;admin&#x27;&quot;,
-      &quot;$uid&quot;: {
-        &quot;.read&quot;: &quot;auth != null &amp;&amp; auth.uid === $uid&quot;,
-        &quot;.write&quot;: &quot;auth != null &amp;&amp; root.child(&#x27;hallAccess24&#x27;).child(auth.uid).val() === &#x27;admin&#x27; &amp;&amp; auth.uid !== $uid &amp;&amp; $uid.matches(/^[a-zA-Z0-9_-]{1,128}$/) &amp;&amp; newData.exists()&quot;,
-        &quot;.validate&quot;: &quot;newData.isString() &amp;&amp; newData.val().matches(/^(admin|staff|disabled)$/)&quot;
-      }
-    },
-    &quot;hallNames24&quot;: {
-      &quot;.read&quot;: &quot;auth != null &amp;&amp; root.child(&#x27;hallAccess24&#x27;).child(auth.uid).val() === &#x27;admin&#x27;&quot;,
-      &quot;$uid&quot;: {
-        &quot;.write&quot;: &quot;auth != null &amp;&amp; root.child(&#x27;hallAccess24&#x27;).child(auth.uid).val() === &#x27;admin&#x27; &amp;&amp; $uid.matches(/^[a-zA-Z0-9_-]{1,128}$/)&quot;,
-        &quot;.validate&quot;: &quot;newData.isString() &amp;&amp; newData.val().length &lt;= 254&quot;
-      }
-    },
-    &quot;hallPresence24&quot;: {
-      &quot;.read&quot;: &quot;auth != null &amp;&amp; (root.child(&#x27;hallAccess24&#x27;).child(auth.uid).val() === &#x27;admin&#x27; || root.child(&#x27;hallAccess24&#x27;).child(auth.uid).val() === &#x27;staff&#x27;)&quot;,
-      &quot;$uid&quot;: {
-        &quot;$tab&quot;: {
-          &quot;.write&quot;: &quot;auth != null &amp;&amp; auth.uid === $uid &amp;&amp; (!newData.exists() || (auth != null &amp;&amp; (root.child(&#x27;hallAccess24&#x27;).child(auth.uid).val() === &#x27;admin&#x27; || root.child(&#x27;hallAccess24&#x27;).child(auth.uid).val() === &#x27;staff&#x27;)))&quot;,
-          &quot;.validate&quot;: &quot;newData.val() === true &amp;&amp; $tab.matches(/^[A-Za-z0-9_-]{6,64}$/)&quot;
-        }
-      }
-    },
-    &quot;seatingState&quot;: {
-      &quot;.read&quot;: &quot;auth != null &amp;&amp; (root.child(&#x27;hallAccess24&#x27;).child(auth.uid).val() === &#x27;admin&#x27; || root.child(&#x27;hallAccess24&#x27;).child(auth.uid).val() === &#x27;staff&#x27;)&quot;
-    },
-    &quot;performances&quot;: {
-      &quot;$show&quot;: {
-        &quot;.read&quot;: &quot;auth != null &amp;&amp; (root.child(&#x27;hallAccess24&#x27;).child(auth.uid).val() === &#x27;admin&#x27; || root.child(&#x27;hallAccess24&#x27;).child(auth.uid).val() === &#x27;staff&#x27;)&quot;
-      }
-    },
-    &quot;hallLog24&quot;: {
-      &quot;$show&quot;: {
-        &quot;.read&quot;: &quot;auth != null &amp;&amp; (root.child(&#x27;hallAccess24&#x27;).child(auth.uid).val() === &#x27;admin&#x27; || root.child(&#x27;hallAccess24&#x27;).child(auth.uid).val() === &#x27;staff&#x27;)&quot;,
-        &quot;$index&quot;: {
-          &quot;.write&quot;: &quot;auth != null &amp;&amp; (root.child(&#x27;hallAccess24&#x27;).child(auth.uid).val() === &#x27;admin&#x27; || root.child(&#x27;hallAccess24&#x27;).child(auth.uid).val() === &#x27;staff&#x27;) &amp;&amp; !data.exists() &amp;&amp; newData.exists() &amp;&amp; newData.child(&#x27;uid&#x27;).val() === auth.uid &amp;&amp; (newData.child(&#x27;kind&#x27;).val().matches(/^(add|move|remove|block|reserve|arrival)$/) || (root.child(&#x27;hallAccess24&#x27;).child(auth.uid).val() === &#x27;admin&#x27; &amp;&amp; (newData.child(&#x27;kind&#x27;).val() === &#x27;reset&#x27; || (newData.child(&#x27;kind&#x27;).val() === &#x27;import&#x27; &amp;&amp; $show !== &#x27;original&#x27;))))&quot;,
-          &quot;.validate&quot;: &quot;$show.matches(/^(original|[0-9]{4}-[0-9]{2}-[0-9]{2}_[0-9]{4})$/) &amp;&amp; newData.hasChildren([&#x27;kind&#x27;,&#x27;body&#x27;,&#x27;seq&#x27;,&#x27;uid&#x27;,&#x27;at&#x27;]) &amp;&amp; $index === &#x27;e&#x27; + newData.child(&#x27;seq&#x27;).val() &amp;&amp; (newData.child(&#x27;seq&#x27;).val() === 1 || data.parent().child(&#x27;e&#x27; + (newData.child(&#x27;seq&#x27;).val() - 1)).exists())&quot;,
-          &quot;seq&quot;: {
-            &quot;.validate&quot;: &quot;newData.isNumber() &amp;&amp; newData.val() &gt;= 1 &amp;&amp; newData.val() &lt;= 10000000 &amp;&amp; newData.val() % 1 === 0&quot;
-          },
-          &quot;at&quot;: {
-            &quot;.validate&quot;: &quot;newData.isNumber() &amp;&amp; newData.val() === now&quot;
-          },
-          &quot;body&quot;: {
-            &quot;.validate&quot;: &quot;newData.isString() &amp;&amp; newData.val().length &gt; 0 &amp;&amp; (newData.val().length &lt;= 65536 || (newData.parent().child(&#x27;kind&#x27;).val() === &#x27;import&#x27; &amp;&amp; newData.val().length &lt;= 2000000))&quot;
-          },
-          &quot;uid&quot;: {
-            &quot;.validate&quot;: &quot;newData.val() === auth.uid&quot;
-          },
-          &quot;kind&quot;: {
-            &quot;.validate&quot;: &quot;newData.isString()&quot;
-          },
-          &quot;$other&quot;: {
-            &quot;.validate&quot;: false
-          }
-        }
-      }
-    }
-  }
-}
-</textarea>
-  <p>Use Version 25.1 on all devices for consistent assignment codes and colours. Version 25.1 reads the earlier seating records and saves new changes in <code>hallLog24</code>. Reset clears the active chart and attendance for the selected performance, keeping registrations and history.</p>
-  <p>Before leaving your role, add a second administrator and verify their sign-in. Arrange a separate handover of Firebase project ownership. App permissions do not grant console access.</p>
-</details>
-    <small>Version 25.1 · Sign out after each shift on shared devices.</small>
+    <small>Version 25.3 · Sign out after each shift on shared devices.</small>
   </div>
 </section>
 <dialog class="secure-card" id="accessPanel" aria-labelledby="accessTitle">
   <form method="dialog" style="float:right"><button class="text24">Close</button></form>
   <h2 id="accessTitle">Manage access</h2>
   <p>Administrators can reset seating, import registrations and manage access. Staff can edit seating and confirm arrivals.</p>
+  <div id="adminCount" role="status" aria-atomic="true">Checking administrator roles…</div>
   <div id="people24"></div>
+  <div role="status" id="roleNote" aria-atomic="true"></div>
   <h3>Add an account</h3>
   <form id="grant24">
     <label>Account type<select id="accountType">
@@ -1531,7 +1451,7 @@ body.move-mode .move-overlay{background:#eae3f1b8;color:#35185a;font-weight:700}
 import { initializeAuth, browserSessionPersistence, inMemoryPersistence, setPersistence, signInWithEmailAndPassword, signOut, onAuthStateChanged, createUserWithEmailAndPassword, sendPasswordResetEmail } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import { initializeApp, deleteApp }                          from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import { getDatabase, ref, set, onValue,
-         onDisconnect, runTransaction, get, update, remove, serverTimestamp, goOffline }             from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
+         onDisconnect, runTransaction, get, remove, serverTimestamp, goOffline }             from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
 
 const firebaseConfig = {
   apiKey:            'AIzaSyBPW2kQv4zTG8KBjmwUOBOzvjEWSh_DtSQ',
@@ -4150,12 +4070,6 @@ document.getElementById('frmBtnNone').addEventListener('click', async () => {
   await applyFirstRowSelections();
 });
 
-byId('copyRules').onclick=async()=>{
-  const rules=byId('rules24');
-  rules.select();
-  try {await navigator.clipboard.writeText(rules.value);byId('copyRules').textContent='Rules copied';}
-  catch {byId('copyRules').textContent='Selection ready. Press ⌘C or Ctrl+C.';}
-};
 const auth = initializeAuth(app,{persistence:browserSessionPersistence});
 let role='',online=false, authEpoch=0, signedUid='', closing=false, activePresence=null;
 const listeners=[], adminListeners=[];
@@ -4169,6 +4083,9 @@ function clearAdminPanel() {
   byId('people24').replaceChildren();
   byId('grant24').reset();
   byId('accessNote').textContent='';
+  byId('roleNote').textContent='';
+  byId('adminCount').textContent='Checking administrator roles…';
+  byId('adminCount').classList.remove('single');
 }
 function hideWorkspace() {
   document.body.classList.remove('ready24','admin24');
@@ -4206,11 +4123,14 @@ function roleChanged(next, user) {
   role=next;
   if (!allowed()) {
     if (was==='admin'||was==='staff') { logOut(); return; }
-    message24('This account has no active seating access. Contact an administrator.\nYour UID is '+user.uid);
+    message24('This account has no active seating access. Contact an administrator.');
     return;
   }
   document.body.classList.toggle('admin24',isAdmin());
-  if (!isAdmin()) clearAdminPanel();
+  if (!isAdmin()) {
+    clearAdminPanel();
+    if(was==='admin')notify25('Your access changed to Staff. Administrator controls are closed.');
+  }
   byId('identity24').textContent=(isAdmin()?'Administrator':'Staff')+' · '+user.email;
   byId('identity24').title=user.email;
   if (was==='admin'||was==='staff') return;
@@ -4232,7 +4152,7 @@ async function authChanged(user) {
   try {
     try {
       await get(ref(database,'hallGuard24'));
-      message24('Database permissions are too broad. Ask the project owner to publish the Version 24 rules.');
+      message24('Seating access is temporarily unavailable. Contact your administrator.');
       return;
     } catch(err) {
       if(!/permission.denied/i.test(err.message)) throw err;
@@ -4243,7 +4163,7 @@ async function authChanged(user) {
     },()=>{
       if(epoch!==authEpoch) return;
       if(allowed()) logOut();
-      else message24('Cannot check access. If both rules are still false, finish the setup below, publish the Version 24 rules and reload.');
+      else message24('Could not verify seating access. Reload the page or contact your administrator.');
     }));
   } catch {message24('Could not check access. Check the connection and reload.');}
 }
@@ -4284,7 +4204,7 @@ byId('loginForm24').addEventListener('submit',async e=>{
     await signInWithEmailAndPassword(auth,byId('loginEmail').value.trim(),byId('loginPass').value);
     byId('loginPass').value='';
   } catch(err) {
-    message24(err.code==='auth/operation-not-allowed'?'Enable Email/Password in Firebase Authentication.':'Sign-in failed. Check your email, password and connection.');
+    message24(err.code==='auth/operation-not-allowed'?'Sign-in is unavailable. Contact your administrator.':'Sign-in failed. Check your email, password and connection.');
   } finally {byId('loginSubmit').disabled=false;}
 });
 byId('forgot24').onclick=async()=>{
@@ -4298,7 +4218,22 @@ byId('forgot24').onclick=async()=>{
 byId('leave24').onclick=logOut;
 byId('logout24').onclick=logOut;
 
+// Firebase rules require the writer to be a current administrator changing
+// someone else's role. The transaction also checks the target's prior role
+// on each attempt. An invitation may only claim an unassigned UID.
+async function changeRoleIfCurrent(uid, expected, next) {
+  const actor=signedUid, epoch=authEpoch;
+  const permitted=()=>online && isAdmin() && authEpoch===epoch && signedUid===actor && uid!==actor;
+  if(!permitted() || !/^[A-Za-z0-9_-]{1,128}$/.test(uid) || !['admin','staff','disabled'].includes(next))
+    throw Error('Cannot change this account.');
+  const result=await runTransaction(ref(database,'hallAccess24/'+uid), current=>{
+    if(!permitted() || current!==expected) return;
+    return next;
+  },{applyLocally:false});
+  return result.committed;
+}
 function bindAccessPanel(){
+  let panelSerial=0;
   const panel=byId('accessPanel');
   const note=text=>byId('accessNote').textContent=text;
   byId('accountType').onchange=()=>{
@@ -4311,10 +4246,23 @@ function bindAccessPanel(){
     clearAdminPanel();
     byId('accountType').onchange();
     panel.showModal();
-    let names={},roles={};
+    const serial=++panelSerial;
+    const isCurrent=()=>panel.open && isAdmin() && serial===panelSerial;
+    let names={}, roles={}, loaded=false;
+    const pending=new Set();
+    const roleNote=text=>{if(isCurrent())byId('roleNote').textContent=text;};
+    const adminTotal=()=>Object.values(roles).filter(r=>r==='admin').length;
     const render=()=>{
-      if(!panel.open||!isAdmin()) return;
-      const list=byId('people24'); list.replaceChildren();
+      if(!isCurrent()) return;
+      const count=adminTotal(), info=byId('adminCount');
+      const ready=loaded && roles[signedUid]==='admin';
+      info.classList.toggle('single',ready && count===1);
+      info.textContent=!ready?'Checking administrator roles…':count===1?
+        'You are the only administrator listed. Your role is locked. Add a trusted backup and verify their sign-in before handing over access.':
+        count+' administrators listed. You cannot change your own role.';
+      const list=byId('people24');
+      const focused=list.contains(document.activeElement)?document.activeElement.dataset.account:null;
+      list.replaceChildren();
       for(const [uid,r] of Object.entries(roles)) {
         const me=uid===signedUid;
         const row=document.createElement('div'), label=document.createElement('span');
@@ -4323,25 +4271,52 @@ function bindAccessPanel(){
         const pick=document.createElement('select');
         pick.setAttribute('aria-label','Role for '+label.textContent);
         pick.add(new Option('Administrator','admin'));pick.add(new Option('Staff','staff'));pick.add(new Option('Disabled','disabled'));
-        pick.value=r; pick.disabled=me;
+        pick.dataset.account=uid;
+        pick.value=r;
+        pick.disabled=me || !ready || pending.has(uid) || (r==='admin' && count<=1);
         pick.onchange=async()=>{
           const next=pick.value;
-          if(!online || !isAdmin() || me || !confirm('Change '+label.textContent+' to '+next+'?')) {pick.value=r; return;}
+          pick.value=roles[uid]||r;
+          if(!isCurrent() || me || !loaded || roles[signedUid]!=='admin' || pending.has(uid) || next===r) return;
+          if(!online) return roleNote('Reconnect before changing access.');
+          if(roles[uid]!==r) return roleNote('That role changed. Review the list before trying again.');
+          const reducing=r==='admin' && next!=='admin';
+          if(reducing && adminTotal()<=1) return roleNote('The last administrator must keep access.');
+          const destination={admin:'Administrator',staff:'Staff',disabled:'Disabled'}[next];
+          if(!destination) return;
+          const warning=reducing && adminTotal()===2 ?
+            '\n\nThis would leave you as the only listed administrator. Make sure you can sign in again before continuing.':'';
+          if(!confirm('Change '+label.textContent+' to '+destination+'?'+warning)) return;
+          pending.add(uid);
           pick.disabled=true;
+          roleNote('Saving role…');
           try {
-            await set(ref(database,'hallAccess24/'+uid),next);
-            note('Access updated.');
-          } catch {note('Access change failed. Check your connection and permissions.');render();}
+            const saved=await changeRoleIfCurrent(uid,r,next);
+            roleNote(saved?'Access updated.':'Role changed before saving. Review the current list and try again.');
+          } catch {
+            roleNote('Could not save this role. Check your connection and administrator access, then review the list.');
+          } finally {
+            pending.delete(uid);
+            if(!isCurrent()) return;
+            const refocus=document.activeElement===document.body;
+            render();
+            if(refocus)
+              Array.from(list.querySelectorAll('select')).find(node=>node.dataset.account===uid)?.focus({preventScroll:true});
+          }
         };
         row.append(label,pick);list.append(row);
+        if(focused===uid && !pick.disabled)pick.focus({preventScroll:true});
       }
     };
     for(const key of ['hallAccess24','hallNames24']) adminListeners.push(onValue(ref(database,key),snap=>{
-      if(key==='hallAccess24')roles=snap.val()||{};else names=snap.val()||{};
+      if(key==='hallAccess24'){roles=snap.val()||{};loaded=true;}else names=snap.val()||{};
       render();
-    },()=>note('Access list unavailable.')));
+    },()=>{
+      if(key==='hallAccess24'){loaded=false;roles={};render();}
+      roleNote('Access list unavailable. Reopen Manage access to refresh it.');
+    }));
   };
-  panel.addEventListener('close',()=>{while(adminListeners.length)adminListeners.pop()();});
+  panel.addEventListener('close',()=>{if(panel.open) return;while(adminListeners.length)adminListeners.pop()();});
   byId('grant24').onsubmit=async e=>{
     e.preventDefault();
     if(!isAdmin()||!online||byId('grantButton').disabled) return;
@@ -4361,15 +4336,19 @@ function bindAccessPanel(){
         created=true;
       }
       if(!isAdmin()||uid===signedUid) throw Error('Cannot change your own role.');
-      if((await get(ref(database,'hallAccess24/'+uid))).exists()) return note('This UID is already listed. Change the role in the list above.');
-      await update(ref(database),{['hallAccess24/'+uid]:access,['hallNames24/'+uid]:email});
+      const added=await changeRoleIfCurrent(uid,null,access);
+      if(!added) return note('No role was changed. Check whether this UID is already listed before trying again.');
       linked=true;
+      // The UID alone determines access. A missing email label falls back to the UID.
+      let labelSaved=true;
+      try {await set(ref(database,'hallNames24/'+uid),email);} catch {labelSaved=false;}
       if(create) await sendPasswordResetEmail(auth,email);
-      note(create?'Account added. Ask the recipient to check their inbox and spam folder.':'Account added.');
+      const status=create?'Account added. Ask the recipient to check their inbox and spam folder.':'Account added.';
+      note(status+(labelSaved?'':' The email label could not be saved. This account appears under UID '+uid+'.'));
       byId('grant24').reset();byId('accountType').onchange();
     } catch(err) {
       note(linked?'Account added, but the email failed. Ask the user to choose Reset password on the sign-in page.':
-        created?'Account created without access. Add the existing UID '+uid:
+        created?'Account created. Check the access list before retrying with UID '+uid:
         err.code==='auth/email-already-in-use'?'This email already exists. Choose Existing Firebase user and enter its UID.':'Could not add this account. Check the UID, permissions and connection.');
     } finally {
       byId('grantButton').disabled=false;
