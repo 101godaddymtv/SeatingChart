@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<!-- Reynolds Hall Seating Allocator — Version 25 · Shared seating and accessible controls -->
+<!-- Reynolds Hall Seating Allocator — Version 25.1 · Shared seating and accessible controls -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Reynolds Hall — Seating · Version 25</title>
+<title>Reynolds Hall — Seating · Version 25.1</title>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap');
 
@@ -1002,13 +1002,13 @@ body.move-mode .move-overlay{background:#eae3f1b8;color:#35185a;font-weight:700}
     <p role="status" id="loginMessage">Connecting to Firebase…</p>
     <button id="leave24" class="text24" hidden>Use a different account</button>
 <details id="setupHelp"><summary>First-time Firebase setup</summary>
-  <p>Version 25 uses the same database rules as Version 24. If Version 24 is active, skip setup. For a new Reynolds Seating Assignments installation only. Keep both rules set to <code>false</code> through step 3. Save a private backup with Realtime Database → Data → ⋮ → Export JSON.</p>
+  <p>Version 25.1 uses the same database rules as Version 24. If Version 24 is active, skip setup. For a new Reynolds Seating Assignments installation only. Keep both rules set to <code>false</code> through step 3. Save a private backup with Realtime Database → Data → ⋮ → Export JSON.</p>
   <ol>
     <li>In <a href="https://console.firebase.google.com/project/reynolds-seating-assignments/authentication/providers" target="_blank" rel="noopener">Authentication</a>, select Get started if prompted. In Sign-in method, enable the first Email/Password switch and save. In Users, choose Add user. Enter your email and a new private password. Add the user and copy the User UID in that row.</li>
     <li>Open <a href="https://console.firebase.google.com/project/reynolds-seating-assignments/database/reynolds-seating-assignments-default-rtdb/data" target="_blank" rel="noopener">Realtime Database → Data</a>. For a first installation, check that hallAccess24, hallNames24, hallLog24 and hallPresence24 do not already exist. If any do, review them first.</li>
     <li>Hover over the top database URL. Click <b>+</b> and type <code>hallAccess24</code> in Name. Click the <b>+</b> on that new row to add a child. Paste your UID as the child’s Name. Enter <code>admin</code> as its string Value, lowercase without quotes. Click <b>Add</b>. Leave the existing performances and seatingState entries alone.</li>
     <li>Choose <b>Copy Firebase rules</b> below. In Realtime Database → <b>Rules</b>, select all the text in the editor, paste and select <b>Publish</b>. Never paste rules into Data.</li>
-    <li>Sign in here. Look for <b>Administrator</b> next to your email. Check a familiar performance before using Version 25 for a show. Use <b>Manage access</b> to add staff or another administrator later.</li>
+    <li>Sign in here. Look for <b>Administrator</b> next to your email. Check a familiar performance before using Version 25.1 for a show. Use <b>Manage access</b> to add staff or another administrator later.</li>
   </ol>
   <button type="button" class="text24" id="copyRules">Copy Firebase rules</button>
   <textarea readonly rows="5" aria-label="Version 24 and 25 Firebase rules" id="rules24">{
@@ -1077,10 +1077,10 @@ body.move-mode .move-overlay{background:#eae3f1b8;color:#35185a;font-weight:700}
   }
 }
 </textarea>
-  <p>Use Version 25 on all devices for consistent assignment codes and colours. Version 25 reads the earlier seating records and saves new changes in <code>hallLog24</code>. Reset clears the active chart and attendance for the selected performance, keeping registrations and history.</p>
+  <p>Use Version 25.1 on all devices for consistent assignment codes and colours. Version 25.1 reads the earlier seating records and saves new changes in <code>hallLog24</code>. Reset clears the active chart and attendance for the selected performance, keeping registrations and history.</p>
   <p>Before leaving your role, add a second administrator and verify their sign-in. Arrange a separate handover of Firebase project ownership. App permissions do not grant console access.</p>
 </details>
-    <small>Version 25 · Sign out after each shift on shared devices.</small>
+    <small>Version 25.1 · Sign out after each shift on shared devices.</small>
   </div>
 </section>
 <dialog class="secure-card" id="accessPanel" aria-labelledby="accessTitle">
@@ -1282,7 +1282,7 @@ body.move-mode .move-overlay{background:#eae3f1b8;color:#35185a;font-weight:700}
 
 <dialog class="v33-modal summary-modal" id="allocSummaryOverlay" aria-labelledby="allocSummaryTitle">
     <h2 id="allocSummaryTitle">Allocation summary</h2>
-    <p>Orchestra codes start at 101 for right, 201 for center and 301 for left. Each section follows assignment order. Other sections have no code.</p>
+    <p>Orchestra codes start at 101 for left, 201 for center and 301 for right. Each section follows assignment order. Other sections have no code.</p>
     <div class="summary-grid" id="summaryGrid">
       <div style="color:var(--text-secondary);font-size:14px">No groups allocated yet.</div>
     </div>
@@ -3473,7 +3473,7 @@ function renderGroupList() {
 }
 
 // Counters are reconstructed per performance from the same shared edit sequence.
-const orchestraPrefix = {OR:1, OC:2, OL:3};
+const orchestraPrefix = {OL:1, OC:2, OR:3};
 function numberGroup(perf, group, previous=null) {
   const occupied=new Set((group.allocation?.seats || []).map(id=>id.split('_')[0]));
   group.orchestra={};
